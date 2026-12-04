@@ -45,6 +45,15 @@ class DemoProfileTest {
                 .containsExactlyInAnyOrder("Open", "Assigned", "In Progress", "Waiting", "Resolved", "Closed");
         // Every non-Open ticket has a technician, every Open one has none.
         assertThat(db.queryForObject("SELECT COUNT(*) FROM tickets WHERE (status='Open') <> (assignee_id IS NULL)", Integer.class)).isZero();
+        // The returned laptop shows Sam's earlier use, ending weeks before Casey's current one began.
+        var laptop = db.queryForList("""
+                SELECT u.email, aa.assigned_at, aa.returned_at FROM asset_assignments aa JOIN users u ON u.id=aa.user_id
+                JOIN assets a ON a.id=aa.asset_id WHERE a.serial_number='DEMO-1002' ORDER BY aa.id""");
+        assertThat(laptop).extracting(r -> r.get("EMAIL")).containsExactly("sam@example.test", "casey@example.test");
+        assertThat((java.sql.Timestamp) laptop.get(0).get("RETURNED_AT")).isBefore((java.sql.Timestamp) laptop.get(1).get("ASSIGNED_AT"));
+        assertThat((java.sql.Timestamp) laptop.get(0).get("ASSIGNED_AT")).isBefore((java.sql.Timestamp) laptop.get(0).get("RETURNED_AT"));
+        // No handover is dated at the moment the demo was built.
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM asset_assignments WHERE assigned_at > DATEADD('DAY', -1, CURRENT_TIMESTAMP)", Integer.class)).isZero();
         mvc.perform(post("/login").param("username", "employee@example.test").param("password", DemoData.PUBLIC_PASSWORD).with(csrf()))
                 .andExpect(authenticated());
         mvc.perform(get("/login")).andExpect(content().string(containsString("Demo accounts")));
