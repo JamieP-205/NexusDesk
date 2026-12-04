@@ -105,16 +105,32 @@ public class DemoSeeder {
             ids[i] = assets.create(admin, item[0], item[1], item[2], "DEMO-" + (1001 + i), LocalDate.now().minusMonths(3 + i));
         }
         assets.assign(admin, ids[0], requesters[0].id());
-        assets.assign(admin, ids[1], requesters[1].id());
+        backdateAssignments(ids[0], 80, 0);
         assets.assign(admin, ids[3], requesters[2].id());
-        // A returned laptop keeps its history: Sam had it before Casey's current one.
-        assets.assign(admin, ids[7], requesters[2].id());
-        assets.returnAsset(admin, ids[7]);
+        backdateAssignments(ids[3], 170, 0);
+        // A returned laptop keeps its history: Sam had it for a few weeks before Casey got it.
+        assets.assign(admin, ids[1], requesters[2].id());
+        assets.returnAsset(admin, ids[1]);
+        backdateAssignments(ids[1], 110, 62);
+        assets.assign(admin, ids[1], requesters[1].id());
+        backdateAssignments(ids[1], 60, 0);
         assets.edit(admin, ids[5], 0, "Monitor", "HP", "E24 G5", "DEMO-1006", LocalDate.now().minusMonths(8), "Repair");
         assets.edit(admin, ids[4], 0, "Keyboard", "Logitech", "K120", "DEMO-1005", LocalDate.now().minusMonths(7), "Retired");
         // A disabled account shows how leavers keep their records but lose access.
         Account robin = person("robin@example.test");
         users.edit(admin, robin.id(), robin.name(), robin.email(), robin.role(), false);
+    }
+
+    /**
+     * Moves the newest assignment of an item back in time, so equipment history doesn't show every
+     * handover happening at the moment the demo started. A returned assignment gets its own return date.
+     */
+    private void backdateAssignments(long asset, int assignedDaysAgo, int returnedDaysAgo) {
+        db.update("""
+                UPDATE asset_assignments SET assigned_at=DATEADD('DAY', -?, CURRENT_TIMESTAMP),
+                returned_at=CASE WHEN returned_at IS NULL THEN NULL ELSE DATEADD('DAY', -?, CURRENT_TIMESTAMP) END
+                WHERE id=(SELECT MAX(id) FROM asset_assignments WHERE asset_id=?)
+                """, assignedDaysAgo, returnedDaysAgo, asset);
     }
 
     /** Spreads the sample tickets over the past few weeks so the dates and filters look realistic. */
