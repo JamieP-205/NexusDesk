@@ -90,7 +90,7 @@ On macOS/Linux use `./mvnw` and `python3`. CI runs both on Java 17, 21 and 25. T
 
 ## Stack and structure
 
-Java 17+, Spring Boot 3.5, Spring MVC, Spring Security, Thymeleaf, Spring JDBC, H2, Flyway, JUnit 5 and plain CSS with one small script. No frontend build or paid service.
+Java 17+, Spring Boot 4.2, Spring MVC, Spring Security, Thymeleaf, Spring JDBC, H2, Flyway, JUnit 5 and plain CSS with one small script. No frontend build or paid service.
 
 - `src/main/java/dev/jamie/nexusdesk/service/` — business rules, SQL and transactions
 - `web/` — controllers; `config/` — security, sign-in, startup and demo data; `model/` — records

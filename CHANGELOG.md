@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Upgraded from Spring Boot 3.5.16 to 4.2.0 (Spring Framework 7, Spring Security 7, Tomcat 11), because open-source support for 3.5 ended on 30 June 2026. Java 17 is still the minimum. Behaviour is unchanged.
+
 - Motion: buttons dip slightly when pressed, messages and ticket rows ease in (rows 30 ms apart), success messages give one soft pulse, and opened sections ease their contents in. All of it is off when the device asks for reduced motion.
 
 - Hosted demo: the Render image now unpacks the jar and records a class-data-sharing archive at build time, so a cold start loads Spring's classes from the archive instead of parsing them again. Measured on a simulated 0.1 CPU, the time to the first sign-in page fell from about 90 to 105 seconds to about 48 to 50 seconds. Behaviour is unchanged.

@@ -6,8 +6,8 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
@@ -113,7 +113,10 @@ class WebFlowTest {
         // Spring Security issues a fresh session at sign-in, so a planted session ID is useless.
         var before = new MockHttpSession();
         String plantedId = before.getId();
-        var after = mvc.perform(login("alex@example.test", PASSWORD).session(before).with(from("10.1.0.9")))
+        // A browser sends the planted ID in its cookie. Spring 7's mock request only counts the session as
+        // the requested one (which is what triggers the ID change) when that ID is set on the request.
+        var after = mvc.perform(login("alex@example.test", PASSWORD).session(before).with(from("10.1.0.9"))
+                        .with(request -> { request.setRequestedSessionId(plantedId); request.setRequestedSessionIdFromCookie(true); return request; }))
                 .andReturn().getRequest().getSession(false);
         assertThat(after).isNotNull();
         assertThat(after.getId()).isNotEqualTo(plantedId);

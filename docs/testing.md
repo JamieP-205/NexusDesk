@@ -2,6 +2,16 @@
 
 The checks below were run by the AI tools that built each version, not by me. I'll add my own results at the end as I go.
 
+## Spring Boot 4.2 upgrade (Claude, 7 December 2026)
+
+Windows 11, OpenJDK 27, Maven 3.9.11 (wrapper). CI runs the same checks on Java 17, 21 and 25 and builds the Render image.
+
+| Check | Result |
+| --- | --- |
+| `.\mvnw.cmd verify` | 98 tests, 0 failures |
+| `python scripts\smoke_test.py` | PASS |
+| Render image steps run by hand (extract the jar, record the class-data-sharing archive, start with `-Xshare:on`) | All three worked with the Boot 4 jar |
+
 ## Version 0.2.2 (Claude, 5 November 2026)
 
 ### Deployment verification (5 November 2026)
