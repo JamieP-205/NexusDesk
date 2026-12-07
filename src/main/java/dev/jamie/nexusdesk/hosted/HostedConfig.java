@@ -12,7 +12,7 @@ import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,7 +46,7 @@ public class HostedConfig {
     FilterRegistrationBean<SandboxFilter> sandboxFilter(SandboxRegistry registry) {
         var bean = new FilterRegistrationBean<>(new SandboxFilter(registry));
         // Before Spring Security, which reads accounts from the database.
-        bean.setOrder(SecurityProperties.DEFAULT_FILTER_ORDER - 10);
+        bean.setOrder(SecurityFilterProperties.DEFAULT_FILTER_ORDER - 10);
         // Spring Security also runs on error pages, so the sandbox must be bound there as well.
         bean.setDispatcherTypes(jakarta.servlet.DispatcherType.REQUEST, jakarta.servlet.DispatcherType.ERROR,
                 jakarta.servlet.DispatcherType.ASYNC);
