@@ -755,6 +755,10 @@ dd {
 .login-form .full {
   justify-content: space-between;
 }
+.login-form p a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .error-page {
   min-height: 100vh;
   display: grid;
