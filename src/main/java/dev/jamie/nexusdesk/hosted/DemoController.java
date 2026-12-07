@@ -30,12 +30,12 @@ public class DemoController {
     private final AccountDetailsService accounts;
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
-    private final int trustedHops;
+    private final String addressHeader;
     private final dev.jamie.nexusdesk.web.Guide guide;
 
     public DemoController(SandboxRegistry registry, UserService users, AccountDetailsService accounts, dev.jamie.nexusdesk.web.Guide guide,
-                          @org.springframework.beans.factory.annotation.Value("${nexusdesk.hosted.trusted-proxy-hops:0}") int trustedHops) {
-        this.registry = registry; this.users = users; this.accounts = accounts; this.guide = guide; this.trustedHops = trustedHops;
+                          @org.springframework.beans.factory.annotation.Value("${nexusdesk.hosted.client-address-header:}") String addressHeader) {
+        this.registry = registry; this.users = users; this.accounts = accounts; this.guide = guide; this.addressHeader = addressHeader.strip();
     }
 
     @PostMapping("/demo/start")
@@ -86,17 +86,16 @@ public class DemoController {
     }
 
     /**
-     * The visitor's address for the per-visitor limits, read from the hop the hosting proxy adds
-     * (nexusdesk.hosted.trusted-proxy-hops from the right of X-Forwarded-For). Entries a visitor writes
-     * themselves are never used, so nobody can claim someone else's address. With no trusted hop
-     * configured, this returns null and only the overall limits apply.
+     * The visitor's address for the per-visitor limits, read from the header the hosting proxy sets
+     * (nexusdesk.hosted.client-address-header). On Render that's Cloudflare's CF-Connecting-IP, which
+     * Cloudflare writes itself and refuses to accept from a visitor. X-Forwarded-For is never used, because
+     * Cloudflare appends to whatever the visitor sent. With no header configured, or none on the request,
+     * this returns null and only the overall limits apply.
      */
     private String client(HttpServletRequest request) {
-        if (trustedHops < 1) return null;
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded == null || forwarded.isBlank()) return null;
-        String[] parts = forwarded.split(",");
-        return parts.length >= trustedHops ? parts[parts.length - trustedHops].strip() : null;
+        if (addressHeader.isEmpty()) return null;
+        String address = request.getHeader(addressHeader);
+        return address == null || address.isBlank() ? null : address.strip();
     }
 
     private String signIn(String role, HttpServletRequest request, HttpServletResponse response, RedirectAttributes flash) {

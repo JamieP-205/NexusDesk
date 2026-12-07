@@ -14,7 +14,7 @@ The `hosted` profile runs NexusDesk for anyone with a browser, using fictional d
 | Limit | Default (`application-hosted.properties`) |
 | --- | --- |
 | Sandboxes at once | 100 (the live service sets 80 in `render.yaml`). When full, one unused for over 5 minutes makes way; otherwise newcomers are asked to try again shortly, so nobody active is pushed out. |
-| New sandboxes | 60 a minute overall. Per visitor address, 6 a minute and 10 at once, but only when `nexusdesk.hosted.trusted-proxy-hops` says which `X-Forwarded-For` entry the host's proxy adds; it's off by default, because an address a visitor writes themselves could be used to claim someone else's quota |
+| New sandboxes | 60 a minute overall. Per visitor address, 6 a minute and 10 at once. The address comes from the header named by `nexusdesk.hosted.client-address-header`, `CF-Connecting-IP` on Render: Cloudflare sets it on every request and refuses any request that already carries one. `X-Forwarded-For` is never used, because Cloudflare appends to whatever the visitor sent, so its entries could claim someone else's quota. With the setting empty, or the header missing, only the overall limits apply |
 | Rows per sandbox | 150 tickets, 400 comments, 40 accounts, 60 pieces of equipment, and 2,500 rows in total including history and assignments |
 | Form size | 64 KB; every text field already has a maximum length |
 | Idle expiry / maximum age | 60 minutes / 4 hours |
@@ -25,7 +25,7 @@ Nothing is written to disk. A restart empties everything and rebuilds the templa
 
 `render.yaml` and `deploy/render/Dockerfile` run it as a free [Render](https://render.com) web service. The image is built from this repository and runs as an unprivileged user with `--spring.profiles.active=hosted`, with the heap sized for the free plan's 512 MB. The build unpacks the jar and records a class-data-sharing archive in a short training run, which roughly halves a cold start on a small CPU share; Java ignores the archive and starts normally if it is ever missing. HTTPS ends at Render's proxy. Redirects are relative, and the session cookie is `Secure`.
 
-Free hosting has limits. After 15 minutes without visitors the service is stopped, and the next visitor waits about a minute while Render starts it again (and everyone's sandboxes are gone, as after any restart). The free plan has a small share of a CPU, so the demo is slower than running it locally. Per-visitor address limits stay off (`trusted-proxy-hops=0`) until the proxy chain has been checked; the overall limits still apply.
+Free hosting has limits. After 15 minutes without visitors the service is stopped, and the next visitor waits about a minute while Render starts it again (and everyone's sandboxes are gone, as after any restart). The free plan has a small share of a CPU, so the demo is slower than running it locally.
 
 The live demo updates itself: after the checks pass on `main`, the `deploy-demo` job in `.github/workflows/ci.yml` asks Render to deploy that commit, using a Render API key stored as the `RENDER_API_KEY` Actions secret. Pull requests never get the secret.
 
